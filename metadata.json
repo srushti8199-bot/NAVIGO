@@ -1,0 +1,6 @@
+{
+  "name": "NAVIGO – Smart Travel Planning Platform",
+  "description": "High-fidelity mobile application for discovering destinations, AI-powered day-by-day itineraries, flight & hotel price comparison, booking wallet, and verified travel guidance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
