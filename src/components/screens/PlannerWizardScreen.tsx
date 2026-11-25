@@ -210,22 +210,27 @@ export const PlannerWizardScreen: React.FC<PlannerWizardScreenProps> = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700">Select Destination</label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-700">Select Destination</label>
+                <span className="text-[11px] text-teal-700 font-medium">
+                  {FEATURED_DESTINATIONS.length} Indian destinations
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto no-scrollbar p-0.5 border border-slate-200/60 rounded-xl bg-slate-100/40">
                 {FEATURED_DESTINATIONS.map((dest) => (
                   <button
                     key={dest.id}
                     onClick={() => setDestination(dest.id)}
-                    className={`p-3 rounded-xl border text-left transition-all ${
+                    className={`p-2.5 rounded-xl border text-left transition-all ${
                       destination === dest.id
-                        ? 'border-teal-500 bg-teal-50/70 ring-1 ring-teal-500 text-slate-900 shadow-2xs'
+                        ? 'border-teal-500 bg-teal-50/90 ring-1 ring-teal-500 text-slate-900 shadow-2xs'
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                     }`}
                   >
                     <div className="font-bold text-xs truncate">{dest.name}</div>
-                    <div className="text-[11px] text-slate-500">{dest.country}</div>
+                    <div className="text-[10px] text-slate-500 truncate">{dest.region}</div>
                     <div className="text-[10px] text-teal-700 font-semibold mt-1">
-                      {dest.matchScore}% Match
+                      {dest.matchScore}% Match · ${dest.estimatedCostPerDay}/d
                     </div>
                   </button>
                 ))}

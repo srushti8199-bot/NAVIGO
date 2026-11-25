@@ -30,15 +30,21 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
   const [activeCategory, setActiveCategory] = React.useState('All');
   const [searchQuery, setSearchQuery] = React.useState('');
   const [showNotificationSheet, setShowNotificationSheet] = React.useState(false);
+  const [activeDetailDest, setActiveDetailDest] = React.useState<Destination | null>(null);
 
-  const categories = ['All', 'Heritage', 'Backwaters', 'Himalayas', 'Spiritual', 'Coastal'];
+  const categories = ['All', 'Heritage', 'Himalayas', 'Backwaters', 'Lakes', 'Coastal', 'Spiritual'];
 
   const filteredDestinations = FEATURED_DESTINATIONS.filter((d) => {
+    const q = searchQuery.toLowerCase();
     const matchesSearch =
-      d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      d.country.toLowerCase().includes(searchQuery.toLowerCase());
+      d.name.toLowerCase().includes(q) ||
+      d.region.toLowerCase().includes(q) ||
+      d.tagline.toLowerCase().includes(q) ||
+      d.tags.some((tag) => tag.toLowerCase().includes(q));
     const matchesCategory =
-      activeCategory === 'All' || d.tags.some((tag) => tag.toLowerCase().includes(activeCategory.toLowerCase()));
+      activeCategory === 'All' ||
+      d.tags.some((tag) => tag.toLowerCase().includes(activeCategory.toLowerCase())) ||
+      d.region.toLowerCase().includes(activeCategory.toLowerCase());
     return matchesSearch && matchesCategory;
   });
 
@@ -237,7 +243,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectDestination(dest);
+                        setActiveDetailDest(dest);
                       }}
                       className="h-9 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center transition-colors cursor-pointer"
                     >
@@ -317,6 +323,106 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                   <p className="text-[11px] text-slate-600 mt-0.5">Kerala Houseboat stays in Alleppey dropped 25% for October window.</p>
                   <span className="text-[10px] text-slate-400 mt-1 block">2 hours ago</span>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Destination Detail Bottom Drawer */}
+      {activeDetailDest && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end"
+          onClick={() => setActiveDetailDest(null)}
+        >
+          <div
+            className="w-full bg-white rounded-t-3xl overflow-hidden max-h-[85%] flex flex-col shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header Image */}
+            <div className="relative w-full h-48 shrink-0">
+              <img
+                src={activeDetailDest.imageUrl}
+                alt={activeDetailDest.name}
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+              
+              <button
+                onClick={() => setActiveDetailDest(null)}
+                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/60 transition-colors"
+              >
+                ✕
+              </button>
+
+              <div className="absolute bottom-3 left-4 right-4 text-white">
+                <span className="text-[10px] font-bold text-teal-300 uppercase tracking-wider">
+                  {activeDetailDest.region} · {activeDetailDest.country}
+                </span>
+                <h3 className="text-xl font-bold">{activeDetailDest.name}</h3>
+              </div>
+            </div>
+
+            {/* Scrollable details */}
+            <div className="p-4 space-y-4 overflow-y-auto no-scrollbar">
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-teal-700">
+                  {activeDetailDest.tagline}
+                </p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {activeDetailDest.description}
+                </p>
+              </div>
+
+              {/* Specs Grid */}
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                  <span className="text-[10px] text-slate-400 block font-medium">Daily Budget</span>
+                  <span className="font-bold text-slate-900 tabular-nums">${activeDetailDest.estimatedCostPerDay} / day</span>
+                  <span className="text-[10px] text-slate-500 block">≈ ₹{Math.round(activeDetailDest.estimatedCostPerDay * 84.2)} INR</span>
+                </div>
+                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                  <span className="text-[10px] text-slate-400 block font-medium">Best Season</span>
+                  <span className="font-bold text-slate-900">{activeDetailDest.bestSeason}</span>
+                </div>
+                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                  <span className="text-[10px] text-slate-400 block font-medium">Transit / Flight</span>
+                  <span className="font-bold text-slate-900">{activeDetailDest.flightTimeFromHome}</span>
+                </div>
+                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                  <span className="text-[10px] text-slate-400 block font-medium">Traveller Rating</span>
+                  <span className="font-bold text-slate-900">⭐ {activeDetailDest.rating} / 5.0 ({activeDetailDest.reviews})</span>
+                </div>
+              </div>
+
+              {/* Tag badges */}
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {activeDetailDest.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-[10px] font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+
+              {/* Action */}
+              <div className="pt-2">
+                <button
+                  onClick={() => {
+                    const id = activeDetailDest.id;
+                    setActiveDetailDest(null);
+                    onLaunchPlanner(id);
+                  }}
+                  className="w-full h-11 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors shadow-md cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-teal-400" />
+                  <span>Build AI Itinerary for {activeDetailDest.name}</span>
+                </button>
               </div>
             </div>
           </div>
